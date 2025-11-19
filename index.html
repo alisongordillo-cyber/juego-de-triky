@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Triqui contra Bot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 50px;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 5px;
+        }
+        .cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            background-color: #f0f0f0;
+            cursor: pointer;
+        }
+        .cell:hover {
+            background-color: #e0e0e0;
+        }
+        #status {
+            margin-top: 20px;
+            font-size: 1.2em;
+        }
+        button {
+            margin-top: 10px;
+            padding: 10px 20px;
+            font-size: 1em;
+        }
+        #mode {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Juego de Triqui</h1>
+    <div id="mode">
+        <button onclick="startGame('human')">2 Jugadores</button>
+        <button onclick="startGame('bot')">Jugar contra Bot</button>
+    </div>
+    <div class="board" id="board"></div>
+    <div id="status"></div>
+    <button onclick="resetGame()">Reiniciar Juego</button>
+
+    <script>
+        const board = document.getElementById('board');
+        const status = document.getElementById('status');
+        let currentPlayer = 'X';
+        let gameOver = false;
+        let boardState = ['', '', '', '', '', '', '', '', ''];
+        let mode = 'human'; // 'human' o 'bot'
+
+        function startGame(selectedMode) {
+            mode = selectedMode;
+            resetGame();
+            document.getElementById('mode').style.display = 'none';
+        }
+
+        // Crear las 9 celdas
+        board.innerHTML = '';
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement('div');
+            cell.classList.add('cell');
+            cell.addEventListener('click', () => makeMove(i));
+            board.appendChild(cell);
+        }
+
+        function makeMove(index) {
+            if (gameOver || boardState[index] !== '') return;
+
+            boardState[index] = currentPlayer;
+            board.children[index].textContent = currentPlayer;
+
+            if (checkWin()) {
+                status.textContent = `¡Jugador ${currentPlayer} gana!`;
+                gameOver = true;
+                return;
+            }
+
+            if (boardState.every(cell => cell !== '')) {
+                status.textContent = "¡Empate!";
+                gameOver = true;
+                return;
+            }
+
+            if (mode === 'bot') {
+                // Cambiar turno y dejar que el bot juegue
+                currentPlayer = 'O';
+                status.textContent = `Turno del Bot...`;
+                setTimeout(botMove, 500); // el bot juega después de 0.5s
+            } else {
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                status.textContent = `Turno del jugador ${currentPlayer}`;
+            }
+        }
+
+        function botMove() {
+            if (gameOver) return;
+
+            const emptyCells = boardState.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+            const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            boardState[randomIndex] = 'O';
+            board.children[randomIndex].textContent = 'O';
+
+            if (checkWin()) {
+                status.textContent = "¡El Bot gana!";
+                gameOver = true;
+                return;
+            }
+
+            if (boardState.every(cell => cell !== '')) {
+                status.textContent = "¡Empate!";
+                gameOver = true;
+                return;
+            }
+
+            currentPlayer = 'X';
+            status.textContent = `Turno del jugador ${currentPlayer}`;
+        }
+
+        function checkWin() {
+            const winPatterns = [
+                [0,1,2],[3,4,5],[6,7,8],
+                [0,3,6],[1,4,7],[2,5,8],
+                [0,4,8],[2,4,6]
+            ];
+            return winPatterns.some(pattern => {
+                const [a,b,c] = pattern;
+                return boardState[a] && boardState[a] === boardState[b] && boardState[a] === boardState[c];
+            });
+        }
+
+        function resetGame() {
+            boardState = ['', '', '', '', '', '', '', '', ''];
+            Array.from(board.children).forEach(cell => cell.textContent = '');
+            currentPlayer = 'X';
+            gameOver = false;
+            status.textContent = `Turno del jugador ${currentPlayer}`;
+        }
+
+        // Inicializar
+        status.textContent = "Selecciona el modo de juego";
+    </script>
+</body>
+</html>
+
+</html>
